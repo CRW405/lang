@@ -1,28 +1,25 @@
-#include <stdbool.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "file.h"
+#include "lexer.h"
+
 int main(int argc, char *argv[]) {
-	if (argc < 1) { // if no arg, error
-		printf("Not enough args\n");
+	if (argc < 2) { // no file argument
+		fprintf(stderr, "Usage: %s <file>\n", argv[0]);
 		return EXIT_FAILURE;
 	}
 
-	FILE *file_p = fopen(argv[1], "r"); // open path at arg
-	if (file_p == NULL) {               // if no file, error
-		printf("File cannot be opened. Does it exist?\n");
+	Source source;
+	if (!read_file(argv[1], &source)) {
 		return EXIT_FAILURE;
 	}
 
-	// read line by line
-	int  line_w = 100;
-	char line_b[line_w];
-	int  line_num = 0;
-	while (fgets(line_b, line_w, file_p) != NULL) {
-		printf("line %d: %s", line_num, line_b);
-		line_num++;
+	for (size_t i = 0; i < source.size; i++) {
+		putc(source.data[i], stdout);
 	}
 
-	fclose(file_p);
+	free(source.data);
 	return EXIT_SUCCESS;
 }
